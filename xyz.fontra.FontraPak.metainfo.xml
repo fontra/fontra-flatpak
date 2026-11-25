@@ -34,11 +34,16 @@
   <launchable type="desktop-id">xyz.fontra.FontraPak.desktop</launchable>
   <releases>
     <release version="2026.10.2" date="2026-10-30"/>
-    <release version="2026.10.1" date="2026-10-30"/>
+    <release version="2026.10.1" date="2026-10-30">
+      <url type="details">https://fontra.xyz/changelog.html#2026.10.1</url>
+      <description>
+        <p>This release adds Norwegian (bokmål) and keeps more of a font's data intact: kerning is now read from binary OpenType fonts, and OpenType features are kept as editable code when exporting.</p>
+        <p>Fontra Pak now opens fonts passed on the command line, and on Linux and Windows it reuses the running window when you open another file. Several editor fixes address keyboard shortcuts, the Add Anchor and Add Guideline dialogs, and exporting variable fonts that use named guidelines.</p>
+      </description>
+    </release>
     <release version="2026.10.0" date="2026-10-05"/>
     <release version="2026.9.2" date="2026-09-29"/>
     <release version="2026.9.1" date="2026-09-29"/>
-    <release version="2026.9.0" date="2026-09-14"/>
     <release version="2026.9.0" date="2026-09-14"/>
     <release version="2026.8.0" date="2026-08-29"/>
     <release version="2026.7.2" date="2026-07-23"/>
@@ -63,28 +68,14 @@
     <release version="2026.3.2" date="2026-03-12"/>
     <release version="2026.3.1" date="2026-03-06"/>
     <release version="2026.3.0" date="2026-03-06"/>
-    <release version="2026.2.0" date="2026-02-24"/>
     <release version="2026.2.0" date="2026-02-03"/>
-    <release version="2026.1.3" date="2026-01-30"/>
     <release version="2026.1.3" date="2026-01-24"/>
     <release version="2026.1.2" date="2026-01-15"/>
     <release version="2026.1.1" date="2026-01-12"/>
     <release version="2026.1.0" date="2026-01-11"/>
     <release version="2025.12.6" date="2025-12-31"/>
-    <release version="2025.12.4" date="2025-12-23"/>
-    <release version="2025.12.4" date="2025-12-20"/>
     <release version="2025.12.4" date="2025-12-20"/>
     <release version="2025.12.3" date="2025-12-16"/>
-    <release version="2025.12.3" date="2025-12-16"/>
-    <release version="2025.12.3" date="2025-12-16"/>
-    <release version="2025.12.2" date="2025-12-13"/>
-    <release version="2025.12.2" date="2025-12-12"/>
-    <release version="2025.12.2" date="2025-12-11"/>
-    <release version="2025.12.2" date="2025-12-10"/>
-    <release version="2025.12.2" date="2025-12-09"/>
-    <release version="2025.12.2" date="2025-12-08"/>
-    <release version="2025.12.2" date="2025-12-07"/>
-    <release version="2025.12.2" date="2025-12-06"/>
     <release version="2025.12.2" date="2025-12-05"/>
     <release version="2025.12.0" date="2025-12-03"/>
   </releases>

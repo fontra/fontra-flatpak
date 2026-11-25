@@ -1,0 +1,4 @@
+<description>
+  <p>This release adds Norwegian (bokmål) and keeps more of a font's data intact: kerning is now read from binary OpenType fonts, and OpenType features are kept as editable code when exporting.</p>
+  <p>Fontra Pak now opens fonts passed on the command line, and on Linux and Windows it reuses the running window when you open another file. Several editor fixes address keyboard shortcuts, the Add Anchor and Add Guideline dialogs, and exporting variable fonts that use named guidelines.</p>
+</description>
