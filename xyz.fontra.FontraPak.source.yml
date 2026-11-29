@@ -17,8 +17,9 @@ finish-args:
   - --filesystem=host
 cleanup-commands:
   - /app/cleanup-BaseApp.sh
-  - for p in hatchling hatch_vcs setuptools_scm vcs_versioning setuptools_rust scikit_build setuptools_git_ls_files pkgconfig pybind11 maturin; do rm -rf /app/lib/python3*/site-packages/$p /app/lib/python3*/site-packages/$p-*.dist-info; done
+  - for p in hatchling hatch_vcs setuptools_scm vcs_versioning setuptools_rust scikit_build skbuild setuptools_git_ls_files pkgconfig pybind11 maturin pathspec pluggy trove_classifiers; do rm -rf /app/lib/python3*/site-packages/$p /app/lib/python3*/site-packages/$p-*.dist-info; done
   - rm -rf /app/bin/maturin /app/bin/pybind11-config /app/bin/hatchling /app/include/site /app/share/cmake/pybind11 /app/share/pkgconfig/pybind11.pc
+  - rm -f /app/lib/python3*/site-packages/setuptools_git_ls_files.py /app/bin/setuptools-scm /app/bin/vcs-versioning /app/bin/trove-classifiers
 build-options:
   env:
     BASEAPP_REMOVE_WEBENGINE: '1'
