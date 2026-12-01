@@ -7,7 +7,6 @@ base: com.riverbankcomputing.PyQt.BaseApp
 base-version: '6.11'
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.node24
-  - org.freedesktop.Sdk.Extension.rust-stable
 finish-args:
   - --share=ipc
   - --share=network
@@ -17,8 +16,8 @@ finish-args:
   - --filesystem=host
 cleanup-commands:
   - /app/cleanup-BaseApp.sh
-  - for p in hatchling hatch_vcs setuptools_scm vcs_versioning setuptools_rust scikit_build skbuild setuptools_git_ls_files pkgconfig pybind11 maturin pathspec pluggy trove_classifiers; do rm -rf /app/lib/python3*/site-packages/$p /app/lib/python3*/site-packages/$p-*.dist-info; done
-  - rm -rf /app/bin/maturin /app/bin/pybind11-config /app/bin/hatchling /app/include/site /app/share/cmake/pybind11 /app/share/pkgconfig/pybind11.pc
+  - for p in hatchling hatch_vcs setuptools_scm vcs_versioning scikit_build skbuild setuptools_git_ls_files pkgconfig pybind11 pathspec pluggy trove_classifiers; do rm -rf /app/lib/python3*/site-packages/$p /app/lib/python3*/site-packages/$p-*.dist-info; done
+  - rm -rf /app/bin/pybind11-config /app/bin/hatchling /app/include/site /app/share/cmake/pybind11 /app/share/pkgconfig/pybind11.pc
   - rm -f /app/lib/python3*/site-packages/setuptools_git_ls_files.py /app/bin/setuptools-scm /app/bin/vcs-versioning /app/bin/trove-classifiers
 build-options:
   env:
@@ -28,39 +27,23 @@ modules:
   # Build backends for the sdists below. They are removed again in cleanup-commands.
   - python3-build-tools.yaml
 
-  # Rust-based build backend, needed by watchfiles. Built from source.
-  - name: python3-maturin
-    buildsystem: simple
-    build-options:
-      append-path: /usr/lib/sdk/rust-stable/bin
-      env:
-        CARGO_HOME: /run/build/python3-maturin/cargo
-        CARGO_NET_OFFLINE: 'true'
-    build-commands:
-      - cargo --offline fetch --manifest-path Cargo.toml --verbose
-      - pip3 install --verbose --no-index --no-deps --no-build-isolation --prefix=${FLATPAK_DEST} .
-    sources:
-      - type: archive
-        url: https://files.pythonhosted.org/packages/b9/c8/22e5e21b2679c9bce6415ca578034ca2cc9316be0642ae21e051a2d5198c/maturin-1.15.0.tar.gz
-        sha256: 94b26cc8e8aba61a5f2099715fe640e18c5f678e9a500408b38761263954228a
-      - cargo-sources-maturin.json
-
-  # Rust extension, needed by Fontra's file watcher. Built from source.
+  # watchfiles is a Rust extension. Installed from the upstream abi3 wheels (one per
+  # architecture) so that no Rust toolchain or Cargo sources are needed.
   - name: python3-watchfiles
     buildsystem: simple
-    build-options:
-      append-path: /usr/lib/sdk/rust-stable/bin
-      env:
-        CARGO_HOME: /run/build/python3-watchfiles/cargo
-        CARGO_NET_OFFLINE: 'true'
     build-commands:
-      - cargo --offline fetch --manifest-path Cargo.toml --verbose
-      - pip3 install --verbose --no-index --no-deps --no-build-isolation --prefix=${FLATPAK_DEST} .
+      - pip3 install --verbose --no-index --no-deps --find-links="file://${PWD}" --prefix=${FLATPAK_DEST} watchfiles
     sources:
-      - type: archive
-        url: https://files.pythonhosted.org/packages/b3/68/e6aa0b77d217b31f8f486ec0cdfe5e00e6e38dc0be657e7d85819b9faf0a/watchfiles-1.3.0.tar.gz
-        sha256: 99aee4a07847c06820765fd7b1b49ceac4f3f711ccb7d104655a33231de1c207
-      - cargo-sources-watchfiles.json
+      - type: file
+        url: https://files.pythonhosted.org/packages/8a/cf/e3ad894ed5909a7c44b0707e89bc25d19a3d78b3a7aec846119443b6ae56/watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+        sha256: b5768b49e426fd5b550b012c866db347cdf15c398ef98dc557b6e6b72fa74cd1
+        only-arches:
+          - x86_64
+      - type: file
+        url: https://files.pythonhosted.org/packages/5a/61/f277cd5ead05f5d37b98b41fbdd0c943ee0c04d49738f62e902cb291cf43/watchfiles-1.3.0-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl
+        sha256: 4af9c464d410e8c44b58ddf1cbec7c3a02c1cb2c6c80df9c74659ba2fbda0ab5
+        only-arches:
+          - aarch64
 
   # Skia cannot be built offline (its build script downloads gn), so this one
   # package is installed from the upstream abi3 wheel.

@@ -12,9 +12,9 @@ OUT=$(pwd)
 python3 "$FBT/pip/flatpak-pip-generator.py" --output "$OUT/python3-build-tools" --yaml \
   "setuptools>=77.0.1" wheel pkgconfig pybind11 "cython>=3.2.9,<3.3" \
   setuptools_git_ls_files setuptools_scm packaging hatchling hatch-vcs \
-  setuptools-rust scikit-build
+  scikit-build
 
-# skia-pathops, sr-aef and fontc are intentionally left out here: they are installed from
+# skia-pathops, sr-aef, fontc and watchfiles are intentionally left out here: they are installed from
 # their upstream wheels (one entry per architecture) by hand in the manifest.
 # python3-deps.yaml is the generator output merged into a single module by hand (one pip call, cffsubr split out).
 # cffsubr is a separate hand-written module in the manifest (offline cmake/ninja stubs, ANTLR4 zip, setuptools 80.9.0).
@@ -35,6 +35,3 @@ python3 "$OUT/fix-lockfile.py" fontra/package-lock.json "$OUT/package-lock-fontr
   && cp "$OUT/package-lock-rcjk.json" package-lock.json \
   && flatpak-node-generator npm package-lock.json -o "$OUT/node-sources-rcjk.json" && git checkout package-lock.json)
 
-# Cargo.lock files come from the maturin and watchfiles sdists named in the manifest.
-python3 "$FBT/cargo/flatpak-cargo-generator.py" maturin-1.15.0/Cargo.lock -o "$OUT/cargo-sources-maturin.json"
-python3 "$FBT/cargo/flatpak-cargo-generator.py" watchfiles-1.3.0/Cargo.lock -o "$OUT/cargo-sources-watchfiles.json"
