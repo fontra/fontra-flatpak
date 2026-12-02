@@ -1,0 +1,234 @@
+id: xyz.fontra.FontraPak
+runtime: org.kde.Platform
+runtime-version: '6.11'
+sdk: org.kde.Sdk
+command: fontrapak
+base: com.riverbankcomputing.PyQt.BaseApp
+base-version: '6.11'
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.node24
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --filesystem=host
+cleanup-commands:
+  - /app/cleanup-BaseApp.sh
+  - for p in hatchling hatch_vcs setuptools_scm vcs_versioning scikit_build skbuild setuptools_git_ls_files pkgconfig pybind11 pathspec pluggy trove_classifiers; do rm -rf /app/lib/python3*/site-packages/$p /app/lib/python3*/site-packages/$p-*.dist-info; done
+  - rm -rf /app/bin/pybind11-config /app/bin/hatchling /app/include/site /app/share/cmake/pybind11 /app/share/pkgconfig/pybind11.pc
+  - rm -f /app/lib/python3*/site-packages/setuptools_git_ls_files.py /app/bin/setuptools-scm /app/bin/vcs-versioning /app/bin/trove-classifiers
+build-options:
+  env:
+    BASEAPP_REMOVE_WEBENGINE: '1'
+
+modules:
+  # Build backends for the sdists below. They are removed again in cleanup-commands.
+  - python3-build-tools.yaml
+
+  # watchfiles is a Rust extension. Installed from the upstream abi3 wheels (one per
+  # architecture) so that no Rust toolchain or Cargo sources are needed.
+  - name: python3-watchfiles
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --no-index --no-deps --find-links="file://${PWD}" --prefix=${FLATPAK_DEST} watchfiles
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/8a/cf/e3ad894ed5909a7c44b0707e89bc25d19a3d78b3a7aec846119443b6ae56/watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+        sha256: b5768b49e426fd5b550b012c866db347cdf15c398ef98dc557b6e6b72fa74cd1
+        only-arches:
+          - x86_64
+      - type: file
+        url: https://files.pythonhosted.org/packages/5a/61/f277cd5ead05f5d37b98b41fbdd0c943ee0c04d49738f62e902cb291cf43/watchfiles-1.3.0-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl
+        sha256: 4af9c464d410e8c44b58ddf1cbec7c3a02c1cb2c6c80df9c74659ba2fbda0ab5
+        only-arches:
+          - aarch64
+
+  # Skia cannot be built offline (its build script downloads gn), so this one
+  # package is installed from the upstream abi3 wheel.
+  - name: python3-skia-pathops
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --no-index --no-deps --find-links="file://${PWD}" --prefix=${FLATPAK_DEST} skia-pathops
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/b4/20/711d733b252696aedd78175e0f60acd42299de680d5a50a2750b96578841/skia_pathops-0.9.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+        sha256: d94c18a60b1e56910240a65dcc841cca37067f6432a4881d20baff17b6d77915
+        only-arches:
+          - x86_64
+      - type: file
+        url: https://files.pythonhosted.org/packages/95/47/bccbdb7ee12bbcc43c1051f9fd6933d16e3ffc8f20263155bd03709bde9e/skia_pathops-0.9.2-cp310-abi3-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
+        sha256: 70b28883f209a0df84da14e980e7a07c55ed93b913955694d90ddef2f29a261b
+        only-arches:
+          - aarch64
+
+  # Rust command line tools with no sdist-from-source path here (yet): installed from
+  # the upstream manylinux wheels. sr-aef is run by Fontra (opentype backend) to extract
+  # .fea code; fontc is used by fontra-compile.
+  - name: python3-sr-aef
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --no-index --no-deps --find-links="file://${PWD}" --prefix=${FLATPAK_DEST} sr-aef
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/ee/66/034118dd0795b8d3f38edb5973f949a14ca0e2872955dfed298025e21b13/sr_aef-0.1.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+        sha256: 909e174b89ee20f0b40dabce1458bad788cf02d9b294062ba530976931230bf2
+        only-arches:
+          - x86_64
+      - type: file
+        url: https://files.pythonhosted.org/packages/e1/0c/7bfc1e6093f8ab39baf18196e463fb176b37a99d1355d55900bd3058dec9/sr_aef-0.1.2-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl
+        sha256: 507452e03bd19027aaf2f5e80e0c147007a407fc048c313d8f20dbb6ee4712ad
+        only-arches:
+          - aarch64
+
+  - name: python3-fontc
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --no-index --no-deps --find-links="file://${PWD}" --prefix=${FLATPAK_DEST} fontc
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/bf/74/7eaee6710fe00c38de1e7d25bfa45ae1b03092a523aad3d30e1340fb02cb/fontc-1.0.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+        sha256: 4f97268cb73280dfc80f382617a139c7de8e2e33e48969e0b32d895f266aeed1
+        only-arches:
+          - x86_64
+      - type: file
+        url: https://files.pythonhosted.org/packages/0c/45/98ea6a599b9371cfc4f47f30f05feceeb0362eb4da1cc136e2566f61fcce/fontc-1.0.0-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl
+        sha256: f26866c228df819929013e1b02afaa6ea4a5e2eec6229275d422115f01707a6c
+        only-arches:
+          - aarch64
+
+  # cffsubr builds the whole of afdko through scikit-build. Notes on the offline setup:
+  # - the sdist has no git metadata, so setuptools_scm gets a pinned version
+  # - setup_requires names cmake and ninja as Python packages; the SDK tools are
+  #   used instead, so empty dist-info stubs satisfy the check
+  # - afdko clones ANTLR4 at configure time; a zip made from the pinned commit is
+  #   passed in instead
+  # - cffsubr's setup.py needs setuptools <= 80.9 (copy_file lost dry_run in 81),
+  #   which is only put on PYTHONPATH for this build and not installed
+  - name: python3-cffsubr
+    buildsystem: simple
+    build-options:
+      env:
+        PIP_NO_INDEX: '1'
+        SETUPTOOLS_SCM_PRETEND_VERSION: 0.4.0
+    build-commands:
+      - cd antlr4-src/runtime/Cpp && python3 -m zipfile -c ../../../antlr4-cpp-runtime.zip *
+      - pip3 install --no-index --no-deps --target=build-env ./setuptools-80.9.0-py3-none-any.whl
+      - mkdir -p build-env/cmake-3.31.0.dist-info build-env/ninja-1.11.1.dist-info
+      - 'printf "Metadata-Version: 2.1\nName: cmake\nVersion: 3.31.0\n" > build-env/cmake-3.31.0.dist-info/METADATA'
+      - 'printf "Metadata-Version: 2.1\nName: ninja\nVersion: 1.11.1\n" > build-env/ninja-1.11.1.dist-info/METADATA'
+      - PYTHONPATH=${PWD}/build-env SKBUILD_CONFIGURE_OPTIONS=-DANTLR4_ZIP_REPOSITORY=${PWD}/antlr4-cpp-runtime.zip pip3 install --verbose --no-index --no-deps --no-build-isolation --find-links="file://${PWD}" --prefix=${FLATPAK_DEST} cffsubr
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/57/09/5987a51eeb193c700f48984502c4e7de863b2e55f3b91b66543d6f7b3b58/cffsubr-0.4.0.tar.gz
+        sha256: 2c321b6807bd95856d921ed9dce8506495cf49fc7a89a63cb942e8bece13addd
+      - type: file
+        url: https://files.pythonhosted.org/packages/a3/dc/17031897dae0efacfea57dfd3a82fdd2a2aeb58e0ff71b77b87e44edc772/setuptools-80.9.0-py3-none-any.whl
+        sha256: 062d34222ad13e0cc312a4c02d73f059e86a4acbfbdea8f8f76b28c99f306922
+      - type: git
+        url: https://github.com/antlr/antlr4.git
+        commit: df4d68c09cdef73e023b8838a8bc7ca4dff1d1de
+        dest: antlr4-src
+
+  # Runtime dependencies of Fontra, Fontra Pak and the Fontra plugins
+  - python3-deps.yaml
+
+  - name: fontra
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/node24/bin
+      env:
+        SETUPTOOLS_SCM_PRETEND_VERSION: 2026.10.2
+        XDG_CACHE_HOME: /run/build/fontra/flatpak-node/cache
+        npm_config_cache: /run/build/fontra/flatpak-node/npm-cache
+        npm_config_offline: 'true'
+    build-commands:
+      # Upstream's lockfile has no resolved/integrity for many registry packages, so the
+      # offline cache could not be complete. package-lock-fontra.json is the same lockfile
+      # with those fields filled in from the npm registry.
+      - cp package-lock-fontra.json package-lock.json
+      - pip3 install --verbose --no-index --no-deps --no-build-isolation --prefix=${FLATPAK_DEST} .
+    sources:
+      - type: git
+        url: https://github.com/fontra/fontra.git
+        tag: 2026.10.2
+        commit: 28803dcfdedb32aa1d3afef1f33e006a06da2d07
+      - type: file
+        path: package-lock-fontra.json
+      - node-sources-fontra.json
+
+  - name: fontra-compile
+    buildsystem: simple
+    build-options:
+      env:
+        SETUPTOOLS_SCM_PRETEND_VERSION: 2026.10.2
+    build-commands:
+      - pip3 install --verbose --no-index --no-deps --no-build-isolation --prefix=${FLATPAK_DEST} .
+    sources:
+      - type: git
+        url: https://github.com/fontra/fontra-compile.git
+        commit: 237907dd481222c963eb897a87f668ddf5a96ae6
+
+  - name: fontra-glyphs
+    buildsystem: simple
+    build-options:
+      env:
+        SETUPTOOLS_SCM_PRETEND_VERSION: 2026.10.2
+    build-commands:
+      - pip3 install --verbose --no-index --no-deps --no-build-isolation --prefix=${FLATPAK_DEST} .
+    sources:
+      - type: git
+        url: https://github.com/fontra/fontra-glyphs.git
+        commit: cba554cd4b0e20fdf788f518b9774e0902ff553a
+
+  - name: fontra-rcjk
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/node24/bin
+      env:
+        SETUPTOOLS_SCM_PRETEND_VERSION: 2026.10.2
+        XDG_CACHE_HOME: /run/build/fontra-rcjk/flatpak-node/cache
+        npm_config_cache: /run/build/fontra-rcjk/flatpak-node/npm-cache
+        npm_config_offline: 'true'
+    build-commands:
+      # Upstream's lockfile is out of sync with the fontra submodule (harfbuzzjs ^1.6.2,
+      # mocha ^12.0.2) and lacks resolved/integrity for some packages, so npm would try
+      # to reach the registry. package-lock-rcjk.json is regenerated against the submodule.
+      - cp package-lock-rcjk.json package-lock.json
+      - pip3 install --verbose --no-index --no-deps --no-build-isolation --prefix=${FLATPAK_DEST} .
+    sources:
+      - type: git
+        url: https://github.com/fontra/fontra-rcjk.git
+        commit: 9078afe71a24c2b549c04517d1b8671cbc38562d
+      - type: file
+        path: package-lock-rcjk.json
+      - node-sources-rcjk.json
+
+  - name: fontrapak
+    buildsystem: simple
+    build-commands:
+      - install -Dm644 FontraPakMain.py ${FLATPAK_DEST}/share/fontrapak/FontraPakMain.py
+      - cp -r icon ${FLATPAK_DEST}/share/fontrapak/icon
+      - if [ -d style ]; then cp -r style ${FLATPAK_DEST}/share/fontrapak/style; fi
+      - install -Dm755 fontrapak-source.sh ${FLATPAK_DEST}/bin/fontrapak
+      - install -Dm644 xyz.fontra.FontraPak.svg ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/xyz.fontra.FontraPak.svg
+      - install -Dm644 xyz.fontra.FontraPak.desktop ${FLATPAK_DEST}/share/applications/xyz.fontra.FontraPak.desktop
+      - install -Dm644 xyz.fontra.FontraPak.xml ${FLATPAK_DEST}/share/mime/packages/xyz.fontra.FontraPak.xml
+      - install -Dm644 xyz.fontra.FontraPak.metainfo.xml ${FLATPAK_DEST}/share/metainfo/xyz.fontra.FontraPak.metainfo.xml
+      - install -Dm644 LICENSE ${FLATPAK_DEST}/share/licenses/${FLATPAK_ID}/LICENSE
+    sources:
+      - type: git
+        url: https://github.com/fontra/fontra-pak.git
+        tag: 2026.10.2
+        commit: c3a3a4bca7f9f2788cbc19a465c54d51fbc64334
+      - type: file
+        path: fontrapak-source.sh
+      - type: file
+        path: data/icons/xyz.fontra.FontraPak.svg
+      - type: file
+        path: xyz.fontra.FontraPak.desktop
+      - type: file
+        path: xyz.fontra.FontraPak.xml
+      - type: file
+        path: xyz.fontra.FontraPak.metainfo.xml
