@@ -27,8 +27,10 @@ jobs:
         run: |
           RELEASE_DATA=$(curl -s https://api.github.com/repos/fontra/fontra-pak/releases/latest)
           VERSION=$(echo "$RELEASE_DATA" | jq -r .tag_name)
+          DATE=$(echo "$RELEASE_DATA" | jq -r '.published_at[:10]')
           ASSET_URL=$(echo "$RELEASE_DATA" | jq -r '.assets[] | select(.name=="FontraPak-Ubuntu.tgz") | .browser_download_url')
           echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "date=$DATE" >> $GITHUB_OUTPUT
           echo "asset_url=$ASSET_URL" >> $GITHUB_OUTPUT
 
       - name: Download and calculate SHA256
@@ -46,12 +48,38 @@ jobs:
           sed -i "s|url: https://github.com/fontra/fontra-pak/releases/download/[^/]*/FontraPak-Ubuntu.tgz|url: https://github.com/fontra/fontra-pak/releases/download/${VERSION}/FontraPak-Ubuntu.tgz|" ${{ env.APP_ID }}.yml
           sed -i "s|sha256: .*|sha256: ${SHA256}|" ${{ env.APP_ID }}.yml
 
-      - name: Update metainfo.xml with new release
+      - name: Add release entry to metainfo
+        env:
+          VERSION: ${{ steps.latest-release.outputs.version }}
+          RELEASE_DATE: ${{ steps.latest-release.outputs.date }}
         run: |
-          VERSION="${{ steps.latest-release.outputs.version }}"
-          VERSION_CLEAN=$(echo $VERSION | sed 's/^v//')
-          DATE=$(date +%Y-%m-%d)
-          sed -i "/<releases>/a\    <release version=\"${VERSION_CLEAN}\" date=\"${DATE}\"/>" ${{ env.APP_ID }}.metainfo.xml
+          python3 - <<'EOF'
+          import os, re, sys, pathlib
+
+          version = os.environ["VERSION"].removeprefix("v")
+          date = os.environ["RELEASE_DATE"]
+          path = pathlib.Path(f'{os.environ["APP_ID"]}.metainfo.xml')
+
+          if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+              sys.exit(f"bad release date: {date!r}")
+
+          text = path.read_text(encoding="utf-8")
+          if f'<release version="{version}"' in text:
+              print(f"{version} already in metainfo; nothing to do")
+              sys.exit(0)
+
+          anchor = re.search(r"<releases>[ \t]*\n", text)
+          if not anchor:
+              sys.exit("no <releases> element found")
+
+          entry = (
+              f'    <release version="{version}" date="{date}">\n'
+              f'      <url type="details">https://fontra.xyz/changelog.html#{version}</url>\n'
+              '    </release>\n'
+          )
+          path.write_text(text[:anchor.end()] + entry + text[anchor.end():], encoding="utf-8")
+          print(f"added release {version} ({date})")
+          EOF
 
       - name: Commit and push changes
         run: |
