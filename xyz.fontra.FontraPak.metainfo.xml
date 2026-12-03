@@ -69,11 +69,11 @@
     <release version="2026.1.2" date="2026-01-15"/>
     <release version="2026.1.1" date="2026-01-12"/>
     <release version="2026.1.0" date="2026-01-11"/>
-    <release version="2025.12.6" date="2025-12-31"/>
-    <release version="2025.12.4" date="2025-12-20"/>
-    <release version="2025.12.3" date="2025-12-16"/>
+    <release version="2025.12.6" date="2025-12-30"/>
+    <release version="2025.12.4" date="2025-12-19"/>
+    <release version="2025.12.3" date="2025-12-13"/>
     <release version="2025.12.2" date="2025-12-05"/>
-    <release version="2025.12.0" date="2025-12-03"/>
+    <release version="2025.12.0" date="2025-12-02"/>
   </releases>
   <content_rating type="oars-1.1" />
   <screenshots>
