@@ -133,3 +133,4 @@ dmypy.json
 
 # Ignore OS related files
 .DS_Store
+build-dir/
