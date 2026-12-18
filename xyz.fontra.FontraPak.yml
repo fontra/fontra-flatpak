@@ -6,8 +6,9 @@ command: fontrapak
 
 finish-args:
   - --share=ipc
-  - --socket=x11
   - --socket=wayland
+  - --socket=fallback-x11
+  - --env=QT_QPA_PLATFORM=wayland;xcb
   - --device=dri
   - --share=network
   - --filesystem=host
