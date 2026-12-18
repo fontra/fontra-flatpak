@@ -17,8 +17,8 @@ modules:
     buildsystem: simple
     sources:
       - type: archive
-        url: https://github.com/fontra/fontra-pak/releases/download/2026.10.2/FontraPak-Ubuntu.tgz
-        sha256: 5ad4c93fb14af822b367ba6a58f7520c7506f4f1641881383b738f973dd5c995
+        url: https://github.com/fontra/fontra-pak/releases/download/2026.12.0/FontraPak-Ubuntu.tgz
+        sha256: 068ac6e2dbe4aabdcba7281754f80ed2dc85d8690a891d775d7cff56bf26f590
         strip-components: 0
       - type: file
         path: data/icons/xyz.fontra.FontraPak.svg
